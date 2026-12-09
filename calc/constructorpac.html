@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>КОНСТРУКТОР РАСЧЁТА ЦЕНЫ пакетная обработка</title>
+<link rel="stylesheet" href="../css/common.css">
 <script src="../lib/xlsx.full.min.js"></script>
 <script>
 if (typeof XLSX === 'undefined') {
@@ -10,84 +11,22 @@ if (typeof XLSX === 'undefined') {
 }
 </script>
 <style>
-/* ===== Встроенная копия common.css (автономный режим; на сайте её перекроет ../css/common.css) ===== */
-* { box-sizing: border-box; }
-body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; background: #f7fafc; color: #1a202c; }
-header { background: #2b6cb0; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
-header h1 { margin: 0; font-size: 20px; }
-header a { color: #fff; text-decoration: none; opacity: .9; }
-header a:hover { opacity: 1; text-decoration: underline; }
-main { max-width: 1100px; margin: 0 auto; padding: 20px; }
-section { background: #fff; border: 1px solid #cbd5e0; border-radius: 8px; padding: 16px 20px; margin-bottom: 18px; }
-h2 { margin: 0 0 10px; font-size: 18px; }
-button { padding: 6px 16px; background: #2b6cb0; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; }
-button:hover { background: #2c5282; }
-button:disabled { background: #a0aec0; cursor: not-allowed; }
-input[type="file"] { margin-right: 8px; max-width: 260px; }
-.table-container { max-height: 350px; overflow-y: auto; border: 1px solid #cbd5e0; border-radius: 6px; margin-top: 10px; }
-.data-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 0; }
-.data-table th, .data-table td { border: 1px solid #cbd5e0; padding: 8px 10px; text-align: left; }
-.data-table th { background: #edf2f7; position: sticky; top: 0; z-index: 10; font-weight: 600; }
-.data-table th, .data-table td { white-space: nowrap; }
-.data-table td.cell-num, .data-table th.cell-num { text-align: right; font-variant-numeric: tabular-nums; }
-.data-table td.cell-empty { text-align: center; color: #a0aec0; }
-.data-table th { vertical-align: middle; }
-.data-table tr:nth-child(even) { background: #f7fafc; }
-.data-table tr:hover { background: #ebf8ff; }
-.btn-csv { background: #38a169; }
-.btn-csv:hover { background: #276749; }
-.btn-json { background: #805ad5; }
-.btn-json:hover { background: #6b46c1; }
-.btn-home { display: inline-block; padding: 6px 14px; background: #718096; color: #fff; text-decoration: none; border-radius: 4px; font-size: 14px; }
-.btn-home:hover { background: #4a5568; }
-@media print {
-  .share-bar, button, input, .no-print, header a { display: none !important; }
-  header { background: #fff !important; color: #000 !important; border-bottom: 2px solid #000; }
-  body::before {
-    content: "Расчёт цены — " attr(data-page-title) " — выгружено: " attr(data-print-date) ". Документ на согласование.";
-    display: block; font-size: 13px; margin-bottom: 10px; font-style: italic;
-  }
-  section { border: 1px solid #999; break-inside: avoid; }
-  .table-container { max-height: none !important; overflow: visible !important; }
-  .data-table tr:hover { background: transparent; }
-}
-
-/* ===== Стили страницы ===== */
-.chk { font-size: 12px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-.small { font-size: 12px; color: #4a5568; }
-.hint { font-size: 12px; color: #718096; margin: 8px 0 0; }
-.src-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
-.src-grid label { font-size: 13px; display: flex; flex-direction: column; gap: 2px; }
-.src-grid input { padding: 4px 6px; border: 1px solid #cbd5e0; border-radius: 4px; width: 100%; }
-.coef-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
-.coef-grid label { font-size: 13px; display: flex; flex-direction: column; gap: 2px; }
-.coef-grid input { padding: 4px 6px; border: 1px solid #cbd5e0; border-radius: 4px; width: 100%; }
-.block-det { border: 1px solid #cbd5e0; border-radius: 8px; margin: 10px 0; background: #fff; }
-.block-det > summary { cursor: pointer; padding: 8px 12px; font-weight: 600; color: #2b6cb0; user-select: none; list-style: none; }
-.block-det > summary::-webkit-details-marker { display: none; }
-.block-det > summary::before { content: "\25B8"; display: inline-block; margin-right: 8px; transition: transform .15s; }
-.block-det[open] > summary::before { transform: rotate(90deg); }
-.block-det > .block-body { padding: 2px 12px 12px; }
-.sub-det { border: 1px solid #e2e8f0; border-radius: 6px; margin: 8px 0; background: #f7fafc; }
-.sub-det > summary { cursor: pointer; padding: 6px 10px; font-weight: 600; font-size: 14px; color: #2d3748; user-select: none; list-style: none; }
-.sub-det > summary::-webkit-details-marker { display: none; }
-.sub-det > summary::before { content: "\25B8"; display: inline-block; margin-right: 8px; transition: transform .15s; }
-.sub-det[open] > summary::before { transform: rotate(90deg); }
-.sub-det > .block-body { padding: 2px 10px 10px; }
-.sum-hint { font-size: 12px; color: #718096; font-weight: 400; margin-left: 8px; }
-.step-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 6px; background: #f7fafc; }
-.step-row.step-off { opacity: .5; }
-.step-num { font-weight: bold; min-width: 26px; }
-.step-row select { padding: 4px; border: 1px solid #cbd5e0; border-radius: 4px; max-width: 230px; }
-.step-row input[type="number"] { padding: 4px; border: 1px solid #cbd5e0; border-radius: 4px; width: 90px; }
-.step-row input.input-a { width: 80px; }
-button.mini { padding: 2px 8px; background: #718096; font-size: 12px; }
-.save-flag { font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
-.drop-zone { border: 2px dashed #a0aec0; border-radius: 8px; padding: 24px; text-align: center; color: #4a5568; cursor: pointer; }
-.drop-zone.drag { border-color: #2b6cb0; background: #ebf8ff; }
-.cat-table input[type=text] { width: 160px; }
-.cat-table input[type=number] { width: 90px; }
-#toast { position: fixed; right: 16px; bottom: 16px; background: #2b6cb0; color: #fff; padding: 10px 16px; border-radius: 8px; display: none; max-width: 420px; box-shadow: 0 2px 10px rgba(0,0,0,.3); z-index: 99; }
+  .coef-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+  .coef-grid label { font-size: 13px; display: flex; flex-direction: column; gap: 2px; }
+  .coef-grid input { padding: 4px 6px; border: 1px solid #cbd5e0; border-radius: 4px; }
+  h4 { margin: 14px 0 6px; }
+  .step-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 6px; background: #f7fafc; }
+  .step-row.step-off { opacity: .5; }
+  .step-num { font-weight: bold; min-width: 26px; }
+  .step-row select, .step-row input[type="number"] { padding: 4px; border: 1px solid #cbd5e0; border-radius: 4px; max-width: 230px; }
+  .step-row .input-new { max-width: 160px; }
+  button.mini { padding: 2px 8px; background: #718096; font-size: 12px; }
+  .save-flag { font-size: 12px; white-space: nowrap; }
+  .drop-zone { border: 2px dashed #a0aec0; border-radius: 8px; padding: 24px; text-align: center; color: #4a5568; cursor: pointer; }
+  .drop-zone.drag { border-color: #2b6cb0; background: #ebf8ff; }
+  .src-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+  .src-grid label { font-size: 13px; display: flex; flex-direction: column; gap: 2px; }
+  .src-grid input { padding: 4px 6px; border: 1px solid #cbd5e0; border-radius: 4px; }
 </style>
 </head>
 <body data-page-title="КОНСТРУКТОР РАСЧЁТА ЦЕНЫ пакетная обработка" data-print-date="">
@@ -102,746 +41,92 @@ button.mini { padding: 2px 8px; background: #718096; font-size: 12px; }
   <p><a href="constructorone.html">📦 Перейти к индивидуальному конструктору →</a></p>
 </section>
 
-<!-- ============ ЗАГРУЗКА ============ -->
 <section class="no-print">
   <h2>Загрузка данных (пакет)</h2>
-  <div class="drop-zone" id="dropZone" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropFile(event)">
-    <p style="margin:0 0 8px;"><button type="button" onclick="document.getElementById('batchFile').click()">Загрузить</button></p>
+  <div class="drop-zone" id="dropZone">
+    <p style="margin:0 0 8px;"><button type="button" id="btnUpload">Загрузить</button></p>
     <p style="margin:0;font-size:13px;color:#718096;">или перетащите сюда .xlsx / .xls / .csv</p>
-    <input type="file" id="batchFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="importBatch(this)">
   </div>
-  <p id="batchInfo" class="hint">Файл не загружен.</p>
-  <div id="batchPreview" class="table-container" style="max-height:240px;display:none"></div>
-  <p style="font-size:12px;color:#718096;margin:8px 0 0;">Колонки: Номенклатура, ВИ, ПС, СО, РТ, Цена м.пог., МС, ФС, БЦ</p>
+  <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="display:none;">
+  <p id="fileInfo" style="font-size:13px;color:#4a5568;">Файл не загружен.</p>
+  <p style="font-size:12px;color:#718096;">Колонки: Номенклатура, ВИ, ПС, СО, РТ, Цена м.пог., МС, ФС, БЦ</p>
 </section>
 
-<!-- ============ ИСХОДНЫЕ ДАННЫЕ ============ -->
 <section>
   <h2>Исходные данные (значения по умолчанию / ручной режим)</h2>
   <div class="src-grid">
-    <label>ПС, руб. <input id="src_PS" type="number" step="any" oninput="setNum('src','PS',this)"></label>
-    <label>РТ, м.пог. <input id="src_RT" type="number" step="any" oninput="setNum('src','RT',this)"></label>
-    <label>Цена м.пог., руб. <input id="src_PRICE" type="number" step="any" oninput="setNum('src','PRICE',this)"></label>
-    <label>НДС, К <input id="src_NDS" type="number" step="any" oninput="setNum('src','NDS',this)"></label>
-    <label>МС, руб. <input id="src_MS" type="number" step="any" oninput="setNum('src','MS',this)"></label>
-    <label>СО, руб. <input id="src_SO" type="number" step="any" oninput="setNum('src','SO',this)"></label>
-    <label>БЦ, руб. <input id="src_BC" type="number" step="any" oninput="setNum('src','BC',this)"></label>
+    <label>ПС, руб. <input type="number" step="any" id="in-ps"></label>
+    <label>РТ, м.пог. <input type="number" step="any" id="in-rt"></label>
+    <label>Цена м.пог., руб. <input type="number" step="any" id="in-price"></label>
+    <label>НДС, К <input type="number" step="any" id="in-nds" value="1.22"></label>
+    <label>МС, руб. <input type="number" step="any" id="in-ms"></label>
+    <label>СО, руб. <input type="number" step="any" id="in-so"></label>
+    <label>БЦ, руб. <input type="number" step="any" id="in-bc"></label>
   </div>
-  <p style="margin:10px 0 0;"><button id="btnWriteMs" onclick="writeMS()">Записать МС (по формуле)</button></p>
-  <p class="hint">МС = (ПС + РТ × Цена м.пог.) / НДС, К. В пакетном режиме МС вычисляется для каждой строки автоматически.</p>
+  <p style="margin:10px 0 0;"><button id="btnWriteMs">Записать МС (по формуле)</button></p>
+  <p style="font-size:12px;color:#718096;margin:8px 0 0;">МС = (ПС + РТ × Цена м.пог.) / НДС, К. В пакетном режиме МС вычисляется для каждой строки автоматически.</p>
 </section>
 
-<!-- ============ КОЭФФИЦИЕНТЫ И НАЦЕНКИ ============ -->
 <section>
   <h2>Коэффициенты и наценки</h2>
-
-  <details class="block-det">
-    <summary>Умножить на коэффициент</summary>
-    <div class="block-body">
-      <div class="coef-grid">
-        <label>Упаковка, К<input id="mult_upak" type="number" step="any" oninput="setNum('mult','upak',this)"></label>
-        <label>НДС, К<input id="mult_nds" type="number" step="any" oninput="setNum('mult','nds',this)"></label>
-        <label>Логистика (внутр.), К<input id="mult_log" type="number" step="any" oninput="setNum('mult','log',this)"></label>
-        <label>Налоги, К<input id="mult_nalogi" type="number" step="any" oninput="setNum('mult','nalogi',this)"></label>
-        <label>Отчисления, К<input id="mult_otch" type="number" step="any" oninput="setNum('mult','otch',this)"></label>
-        <label>Офис.расх., К<input id="mult_office" type="number" step="any" oninput="setNum('mult','office',this)"></label>
-        <label>Целевая прибыль, К<input id="mult_tp" type="number" step="any" oninput="setNum('mult','tp',this)"></label>
-        <label>Кросс_док, К<input id="mult_cross" type="number" step="any" oninput="setNum('mult','cross',this)"></label>
-        <label>Прибыль, К<input id="mult_pr" type="number" step="any" oninput="setNum('mult','pr',this)"></label>
-        <label>Произвольный, К<input id="mult_custom" type="number" step="any" oninput="setNum('mult','custom',this)"></label>
-      </div>
-    </div>
-  </details>
-
-  <details class="block-det">
-    <summary>Разделить на коэффициент</summary>
-    <div class="block-body">
-      <div class="coef-grid">
-        <label>НДС, К<input id="div_nds" type="number" step="any" oninput="setNum('div','nds',this)"></label>
-        <label>Произвольный, К<input id="div_custom" type="number" step="any" oninput="setNum('div','custom',this)"></label>
-      </div>
-    </div>
-  </details>
-
-  <details class="block-det">
-    <summary>Наценка в руб. <span class="sum-hint">чтобы сумма вычиталась — впишите её со знаком минус</span></summary>
-    <div class="block-body">
-      <div class="coef-grid">
-        <label>Паллет, руб.<input id="sum_pallet" type="number" step="any" oninput="setNum('sum','pallet',this)"></label>
-        <label>Ящик, руб.<input id="sum_box" type="number" step="any" oninput="setNum('sum','box',this)"></label>
-        <label>Доставка, руб.<input id="sum_delivery" type="number" step="any" oninput="setNum('sum','delivery',this)"></label>
-        <label>Произвольный, руб.<input id="sum_custom" type="number" step="any" oninput="setNum('sum','custom',this)"></label>
-      </div>
-    </div>
-  </details>
-
-  <details class="block-det">
-    <summary>Наценка в % <span class="sum-hint">чтобы процент вычитался — впишите его со знаком минус</span></summary>
-    <div class="block-body">
-      <div class="coef-grid">
-        <label>Лог. бонус, %<input id="pct_logb" type="number" step="any" oninput="setNum('pct','logb',this)"></label>
-        <label>Факторинг, %<input id="pct_fakt" type="number" step="any" oninput="setNum('pct','fakt',this)"></label>
-        <label>Экспо, %<input id="pct_expo" type="number" step="any" oninput="setNum('pct','expo',this)"></label>
-        <label>Бонус закуп., %<input id="pct_bonus" type="number" step="any" oninput="setNum('pct','bonus',this)"></label>
-        <label>Транспорт, %<input id="pct_transp" type="number" step="any" oninput="setNum('pct','transp',this)"></label>
-        <label>Произвольный, %<input id="pct_custom" type="number" step="any" oninput="setNum('pct','custom',this)"></label>
-      </div>
-    </div>
-  </details>
+  <div id="groupsBox"></div>
 </section>
 
-<!-- ============ КАТЕГОРИИ ============ -->
 <section>
   <h2>Категории ткани</h2>
-  <details class="block-det">
-    <summary>Настройки категорий и цены</summary>
-    <div class="block-body">
-      <p><label class="chk"><input type="checkbox" id="catEnable" onchange="toggleCategory(this)"> Рассчитать по категориям</label></p>
-      <div class="table-container" style="max-height:220px;">
-        <table class="data-table cat-table">
-          <thead><tr><th>Категория</th><th>Текущая цена</th></tr></thead>
-          <tbody id="catBody"></tbody>
-        </table>
-      </div>
-      <p class="hint">При включённом признаке для каждой строки выполняется расчёт по всем категориям (6 шт.). Цена м.пог. берётся из категории. Если признак выключен — берётся из загруженного файла, а если там пусто — из поля «Цена м.пог., руб.».</p>
-      <p style="margin:10px 0 0;"><button id="btnSaveCats" onclick="saveCats()">Сохранить цены категорий</button></p>
-    </div>
-  </details>
+  <p><label><input type="checkbox" id="catMode"> Рассчитать по категориям</label></p>
+  <div class="table-container" style="max-height:220px;">
+    <table class="data-table" id="catTable">
+      <thead><tr><th>Категория</th><th>Текущая цена</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p style="font-size:12px;color:#718096;margin:8px 0 0;">При включённом признаке для каждой строки выполняется расчёт по всем категориям (6 шт.). Цена м.пог. берётся из категории. Если признак выключен — берётся из загруженного файла, а если там пусто — из поля «Цена м.пог., руб.».</p>
+  <p style="margin:10px 0 0;"><button id="btnSaveCats">Сохранить цены категорий</button></p>
 </section>
 
-<!-- ============ ШАГИ ============ -->
 <section>
   <h2>Шаги расчёта (порядок = порядок применения)</h2>
   <p>
-    <button id="btnAddStep" onclick="addStep()">+ Добавить шаг</button>
-    <button id="btnAddSaved" onclick="addManualInter()">+ Запомнить промежуточное значение</button>
+    <button id="btnAddStep">+ Добавить шаг</button>
+    <button id="btnAddSaved">+ Запомнить промежуточное значение</button>
   </p>
   <div id="stepsBox"></div>
-  <p class="hint">Галочка слева — включить шаг. Стрелки — порядок. Крестик — удалить. «Взять значение» — начать шаг с выбранного значения. Действие — операция над значением (× умножить, ÷ разделить, + прибавить, − вычесть, + % процент, − % процент, = взять значение). В пакетном режиме src_* — это значения текущей строки (МС вычисляется по формуле). Галочка «в промежуточные» — значение попадёт отдельной колонкой в выгрузку.</p>
+  <p style="font-size:12px;color:#718096;margin:8px 0 0;">Галочка слева — включить шаг. Стрелки — порядок. Крестик — удалить. «Взять значение» — начать шаг с выбранного значения. Действие — операция над значением (× умножить, ÷ разделить, + прибавить, − вычесть, + % процент, − % процент, = взять значение). Галочка «в промежуточные» — значение попадёт отдельной колонкой в выгрузку.</p>
 </section>
 
-<!-- ============ ДЕЙСТВИЯ ============ -->
 <section>
   <h2>Действия</h2>
   <p>
-    <button id="btnCalc" onclick="calc()" style="background:#38a169;">Рассчитать</button>
-    <button class="btn-csv" id="btnExcel" onclick="exportExcel()">Выгрузить в Excel</button>
-    <button class="btn-json" id="btnExportJson" onclick="exportJSON()">Экспорт JSON</button>
-    <button id="btnImportJson" onclick="document.getElementById('importFile').click()">Импорт JSON</button>
-    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(this)">
-    <button id="btnRefresh" onclick="if(confirm('Сбросить всё?'))location.reload()" style="background:#718096;">Обновить</button>
+    <button id="btnCalc" style="background:#38a169;">Рассчитать</button>
+    <button class="btn-csv" id="btnExcel">Выгрузить в Excel</button>
+    <button id="btnPrint">Выгрузить в PDF</button>
+    <button class="btn-json" id="btnExportJson">Экспорт JSON</button>
+    <label>Импорт JSON <input type="file" accept=".json" id="importJson"></label>
+    <button id="btnRefresh" style="background:#718096;">Обновить</button>
   </p>
 </section>
 
-<!-- ============ РЕЗУЛЬТАТЫ ============ -->
-<section>
+<section id="resultSection" style="display:none;">
   <h2>Результаты расчёта</h2>
-  <p id="resultsInfo" class="hint" style="margin:0 0 4px;">Расчёт ещё не выполнялся.</p>
-  <div id="resultsWrap" class="table-container" style="max-height:400px;display:none;"></div>
-  <p class="small" id="resultsEmpty" style="margin:8px 0 0;">Нажмите «Рассчитать».</p>
-</section>
-
-<!-- ============ ИСТОРИЯ ============ -->
-<section>
-  <h3 style="margin:0 0 10px;">История шагов (без итоговых цифр)</h3>
-  <p><label>Строка результата: <select id="histSel" onchange="S.histRowIdx=+this.value;renderHistory()"></select></label></p>
-  <div class="table-container" style="max-height:300px;">
-    <table class="data-table">
-      <thead><tr><th>N</th><th>Источник A</th><th>Операция</th><th>Источник B</th><th>Значение B</th><th>Результат шага</th></tr></thead>
-      <tbody id="histBody"></tbody>
+  <div class="table-container" style="max-height:400px;">
+    <table class="data-table" id="resultTable">
+      <thead><tr></tr></thead>
+      <tbody></tbody>
     </table>
   </div>
-</section>
 
-<!-- ============ ПРОМЕЖУТОЧНЫЕ ============ -->
-<section>
-  <h2>Промежуточные значения</h2>
-  <div id="interList"></div>
-  <p class="hint">Значения сохраняются по строкам — смотрите таблицу результатов. В выгрузку попадают отдельными колонками.</p>
+  <h3>История шагов (без итоговых цифр)</h3>
+  <label>Строка результата: <select id="rowSelect"></select></label>
+  <div id="rowHistBox"></div>
+
+  <p style="font-size:12px;color:#718096;">Значения сохраняются по строкам — смотрите таблицу результатов. В выгрузку попадают отдельными колонками.</p>
 </section>
 
 </main>
-<div id="toast"></div>
-
-<script>
-/* ============================================================
-   Модель данных
-   ============================================================ */
-var SRC=[['PS','ПС, руб.'],['RT','РТ, м.пог.'],['PRICE','Цена м.пог., руб.'],['NDS','НДС, К (исход.)'],['MS','МС, руб. (расчётное)'],['SO','СО, руб.'],['BC','БЦ, руб.']];
-var MULT=[['upak','Упаковка, К'],['nds','НДС, К'],['log','Логистика (внутр.), К'],['nalogi','Налоги, К'],['otch','Отчисления, К'],['office','Офис.расх., К'],['tp','Целевая прибыль, К'],['cross','Кросс_док, К'],['pr','Прибыль, К'],['custom','Произвольный, К']];
-var DIV=[['nds','НДС, К'],['custom','Произвольный, К']];
-var SUM=[['pallet','Паллет, руб.'],['box','Ящик, руб.'],['delivery','Доставка, руб.'],['custom','Произвольный, руб.']];
-var PCT=[['logb','Лог. бонус, %'],['fakt','Факторинг, %'],['expo','Экспо, %'],['bonus','Бонус закуп., %'],['transp','Транспорт, %'],['custom','Произвольный, %']];
-var OPS=[['x','× умножить'],['/','÷ разделить'],['+','+ прибавить'],['-','− вычесть'],['+%','+ % процент'],['-%','− % процент'],['=','= взять значение']];
-var OPK={x:'×','/':'÷','+':'+','-':'−','+%':'+ %','-%':'− %','=':'='};
-
-function defState(){return {
- src:{PS:0,RT:0,PRICE:0,NDS:1.22,MS:0,SO:0,BC:0},
- categoryEnabled:false,
- categoryPrices:[
-   {name:'Категория 0',price:300},
-   {name:'Категория 1',price:400},
-   {name:'Категория 2',price:550},
-   {name:'Категория 3',price:760},
-   {name:'Категория 4',price:1100},
-   {name:'Категория 5',price:1600}
- ],
- mult:{upak:0,nds:0,log:0,nalogi:0,otch:0,office:0,tp:0,cross:0,pr:0,custom:0},
- div:{nds:0,custom:0},
- sum:{pallet:0,box:0,delivery:0,custom:0},
- pct:{logb:0,fakt:0,expo:0,bonus:0,transp:0,custom:0},
- steps:[], inter:[], batch:[], results:[], nextNum:1,
- histRowIdx:0, mcLog:[]
-};}
-
-var S=defState();
-
-/* ============================================================
-   Утилиты
-   ============================================================ */
-function num(v){
- if(typeof v==='number')return isNaN(v)?0:v;
- if(v===null||v===undefined)return 0;
- var s=String(v).trim().replace(/\s/g,'').replace(',','.');
- var n=parseFloat(s);
- return isNaN(n)?0:n;
-}
-function r2(x){return Math.round(x*100)/100;}
-function fmt2(x){if(x===undefined||x===null||isNaN(x))return '—';return r2(x).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});}
-function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){t.style.display='none';},3200);}
-
-function opts(list,sel){var h='';for(var i=0;i<list.length;i++){h+='<option value="'+list[i][0]+'"'+(list[i][0]===sel?' selected':'')+'>'+esc(list[i][1])+'</option>';}return h;}
-function opts2(list,pref,sel){var l=[];for(var i=0;i<list.length;i++){l.push([pref+list[i][0],list[i][1]]);}return opts(l,sel);}
-function optsA(sel){
- var h='<option value="prev"'+(sel==='prev'?' selected':'')+'>— результат предыдущего шага —</option>';
- h+='<optgroup label="Исходные данные строки">'+opts2(SRC,'src_',sel)+'</optgroup>';
- h+='<option value="num"'+(sel==='num'?' selected':'')+'>Число…</option>';
- if(S.inter.length){
-   var iv=[];for(var i=0;i<S.inter.length;i++){iv.push(['i_'+S.inter[i].id,S.inter[i].name]);}
-   h+='<optgroup label="Промежуточные значения">'+opts(iv,sel)+'</optgroup>';
- }
- return h;
-}
-function optsB(sel){
- var h='';
- h+='<optgroup label="Умножить на коэффициент">'+opts2(MULT,'m_',sel)+'</optgroup>';
- h+='<optgroup label="Разделить на коэффициент">'+opts2(DIV,'d_',sel)+'</optgroup>';
- h+='<optgroup label="Наценка в руб.">'+opts2(SUM,'s_',sel)+'</optgroup>';
- h+='<optgroup label="Наценка в %">'+opts2(PCT,'p_',sel)+'</optgroup>';
- h+='<optgroup label="Исходные данные строки">'+opts2(SRC,'src_',sel)+'</optgroup>';
- h+='<option value="num"'+(sel==='num'?' selected':'')+'>Число…</option>';
- if(S.inter.length){
-   var iv=[];for(var i=0;i<S.inter.length;i++){iv.push(['i_'+S.inter[i].id,S.inter[i].name]);}
-   h+='<optgroup label="Промежуточные значения">'+opts(iv,sel)+'</optgroup>';
- }
- return h;
-}
-function labelOf(key){
- if(!key)return '—';
- if(key==='prev')return 'результат пред. шага';
- if(key==='num')return 'Число';
- if(key.indexOf('i_')===0){
-   var sid=key.slice(2);
-   for(var j=0;j<S.inter.length;j++){if(S.inter[j].id===sid)return S.inter[j].name;}
-   return '(значение удалено)';
- }
- var p=key.indexOf('_');var pref=key.slice(0,p);var id=key.slice(p+1);
- var list=pref==='src'?SRC:pref==='m'?MULT:pref==='d'?DIV:pref==='s'?SUM:pref==='p'?PCT:null;
- if(list){for(var k=0;k<list.length;k++){if(list[k][0]===id)return list[k][1];}}
- return key;
-}
-function kVal(key,st,ctx,interVals){
- if(!key)return 0;
- if(key==='num')return st?num(st.bnum):0;
- if(key==='prev')return 0; // handled separately
- if(key.indexOf('src_')===0){
-   var id=key.slice(4);
-   if(ctx&&(id in ctx))return ctx[id];
-   return num(S.src[id]);
- }
- if(key.indexOf('m_')===0)return num(S.mult[key.slice(2)]);
- if(key.indexOf('d_')===0)return num(S.div[key.slice(2)]);
- if(key.indexOf('s_')===0)return num(S.sum[key.slice(2)]);
- if(key.indexOf('p_')===0)return num(S.pct[key.slice(2)]);
- if(key.indexOf('i_')===0){
-   var sid=key.slice(2);
-   if(interVals&&(sid in interVals))return interVals[sid];
-   for(var j=0;j<S.inter.length;j++){if(S.inter[j].id===sid)return S.inter[j].value;}
-   return 0;
- }
- return 0;
-}
-function applyOp(op,a,b){
- if(op==='=')return a;
- if(op==='x')return a*b;
- if(op==='/')return b!==0?a/b:NaN;
- if(op==='+')return a+b;
- if(op==='-')return a-b;
- if(op==='+%')return a*(1+b/100);
- if(op==='-%')return a*(1-b/100);
- return a;
-}
-
-/* ============================================================
-   Рендер статических полей
-   ============================================================ */
-function renderStatic(){
- for(var i=0;i<SRC.length;i++){var el=document.getElementById('src_'+SRC[i][0]);if(el)el.value=S.src[SRC[i][0]];}
- var groups=[['mult',MULT],['div',DIV],['sum',SUM],['pct',PCT]];
- for(var g=0;g<groups.length;g++){var gr=groups[g][0],list=groups[g][1];
-  for(var j=0;j<list.length;j++){var e=document.getElementById(gr+'_'+list[j][0]);if(e)e.value=S[gr][list[j][0]];}}
-}
-
-/* ============================================================
-   Категории (+ сохранение в память браузера)
-   ============================================================ */
-function renderCategories(){
- var h='';
- for(var i=0;i<S.categoryPrices.length;i++){
-   var c=S.categoryPrices[i];
-   h+='<tr>'
-    +'<td><input type="text" value="'+esc(c.name)+'" onchange="setCatName('+i+',this)"></td>'
-    +'<td><input type="number" step="any" value="'+c.price+'" onchange="setCatPrice('+i+',this)"></td>'
-    +'</tr>';
- }
- document.getElementById('catBody').innerHTML=h;
- var cb=document.getElementById('catEnable');
- if(cb)cb.checked=!!S.categoryEnabled;
-}
-function setCatName(i,el){S.categoryPrices[i].name=el.value;}
-function setCatPrice(i,el){S.categoryPrices[i].price=num(el.value);}
-function toggleCategory(el){S.categoryEnabled=el.checked;}
-function saveCats(){
- try{
-  localStorage.setItem('batchCats',JSON.stringify({enabled:S.categoryEnabled,prices:S.categoryPrices}));
-  toast('Цены категорий сохранены — подхватятся при следующем открытии');
- }catch(e){toast('Не удалось сохранить цены категорий');}
-}
-function loadCats(){
- try{
-  var s=localStorage.getItem('batchCats');
-  if(!s)return;
-  var d=JSON.parse(s);
-  if(d&&d.prices&&d.prices.length===S.categoryPrices.length){S.categoryPrices=d.prices;S.categoryEnabled=!!d.enabled;}
- }catch(e){}
-}
-
-/* ============================================================
-   Шаги
-   ============================================================ */
-function renderSteps(){
- var el=document.getElementById('stepsBox');var h='';
- for(var i=0;i<S.steps.length;i++){var st=S.steps[i];
-  var showNum=(st.b==='num');
-  h+='<div class="step-row'+(st.on?'':' step-off')+'">'
-   +'<span class="step-num">'+(i+1)+'</span>'
-   +'<label class="chk"><input type="checkbox" '+(st.on?'checked':'')+' onchange="togStep('+i+')"> вкл.</label>'
-   +'<select onchange="setStep('+i+',\'a\',this.value)">'+optsA(st.a)+'</select>'
-   +'<input type="number" step="any" class="input-a" placeholder="A" value="'+(st.a==='num'?esc(st.anum):'')+'" oninput="setAnum('+i+',this)">'
-   +'<select onchange="setStep('+i+',\'op\',this.value)">'+opts(OPS,st.op)+'</select>'
-   +'<select onchange="setStep('+i+',\'b\',this.value)">'+optsB(st.b)+'</select>'
-   +'<input type="number" step="any" placeholder="число" value="'+(showNum?esc(st.bnum):'')+'" oninput="setBnum('+i+',this)">'
-   +'<button class="mini" onclick="moveStep('+i+',-1)" title="выше">↑</button>'
-   +'<button class="mini" onclick="moveStep('+i+',1)" title="ниже">↓</button>'
-   +'<button class="mini" onclick="delStep('+i+')" title="удалить">✕</button>'
-   +'<span class="save-flag"><label class="chk"><input type="checkbox" '+(st.save?'checked':'')+' onchange="togSave('+i+')"> в промежуточные</label>'
-   +'<input type="text" style="width:200px" placeholder="имя значения" value="'+esc(st.saveName)+'" onchange="setSaveName('+i+',this);renderSteps()"></span>'
-   +'</div>';
- }
- el.innerHTML=h||'<div class="small">Шагов пока нет — нажмите «+ Добавить шаг».</div>';
-}
-function addStep(){
- S.steps.push({on:true,a:'prev',anum:0,op:'x',b:'num',bnum:0,save:false,saveName:'',sid:'st'+Date.now()+Math.floor(Math.random()*1000)});
- renderSteps();
-}
-function togStep(i){S.steps[i].on=!S.steps[i].on;renderSteps();}
-function setStep(i,k,v){S.steps[i][k]=v;if(k==='a'||k==='b')renderSteps();}
-function setAnum(i,el){S.steps[i].anum=num(String(el.value).replace(',','.'));}
-function setBnum(i,el){S.steps[i].bnum=num(String(el.value).replace(',','.'));}
-function togSave(i){
- var st=S.steps[i];st.save=!st.save;
- if(st.save){
-   if(!st.saveName)st.saveName='Промежуточный '+(S.nextNum++);
-   var exists=false;
-   for(var j=0;j<S.inter.length;j++){if(S.inter[j].id===st.sid){exists=true;break;}}
-   if(!exists)S.inter.push({id:st.sid,name:st.saveName,value:0});
- }else{
-   for(var j=S.inter.length-1;j>=0;j--){if(S.inter[j].id===st.sid)S.inter.splice(j,1);}
- }
- renderAll();
-}
-/* Имя обновляется «молча», без перерисовки — курсор не слетает.
-   Перерисовка списков происходит по onchange (после выхода из поля). */
-function setSaveName(i,el){
- var st=S.steps[i];st.saveName=el.value;
- for(var j=0;j<S.inter.length;j++){if(S.inter[j].id===st.sid)S.inter[j].name=el.value;}
-}
-function moveStep(i,d){var j=i+d;if(j<0||j>=S.steps.length)return;var t=S.steps[i];S.steps[i]=S.steps[j];S.steps[j]=t;renderSteps();}
-function delStep(i){
- var st=S.steps[i];
- for(var j=S.inter.length-1;j>=0;j--){if(S.inter[j].id===st.sid)S.inter.splice(j,1);}
- S.steps.splice(i,1);renderAll();
-}
-function addManualInter(){S.inter.push({id:'u'+Date.now(),name:'Значение '+(S.inter.length+1),value:0,manual:true});renderInter();renderSteps();}
-function renderInter(){
- var el=document.getElementById('interList');var h='';
- for(var i=0;i<S.inter.length;i++){var x=S.inter[i];
-  h+='<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0;">'
-   +'<input type="text" style="width:250px;padding:4px 6px;border:1px solid #cbd5e0;border-radius:4px;" value="'+esc(x.name)+'" onchange="renInter('+i+',this)">';
-  if(x.manual){
-    h+='<input type="number" step="any" style="width:110px;padding:4px 6px;border:1px solid #cbd5e0;border-radius:4px;" value="'+x.value+'" onchange="setInterVal('+i+',this)">';
-  }else{
-    h+='<span class="small">(по строкам — см. таблицу результатов)</span>';
-  }
-  h+='<button class="mini" onclick="delInter('+i+')">✕</button></div>';
- }
- el.innerHTML=h||'<div class="small">Пока нет. Значения появляются, когда шаг сохранён, или добавьте вручную.</div>';
-}
-function renInter(i,el){
- S.inter[i].name=el.value||S.inter[i].name;
- for(var k=0;k<S.steps.length;k++){
-   if(S.steps[k].sid===S.inter[i].id){S.steps[k].saveName=S.inter[i].name;}
- }
- renderAll();
-}
-function setInterVal(i,el){S.inter[i].value=num(String(el.value).replace(',','.'));}
-function delInter(i){
- var x=S.inter[i];
- for(var k=S.steps.length-1;k>=0;k--){if(S.steps[k].sid===x.id)S.steps[k].save=false;}
- S.inter.splice(i,1);renderAll();
-}
-
-/* ============================================================
-   Загрузка пакета
-   ============================================================ */
-function dragOver(e){e.preventDefault();document.getElementById('dropZone').classList.add('drag');}
-function dragLeave(e){e.preventDefault();document.getElementById('dropZone').classList.remove('drag');}
-function dropFile(e){
- e.preventDefault();document.getElementById('dropZone').classList.remove('drag');
- var f=e.dataTransfer.files&&e.dataTransfer.files[0];
- if(f){var dt=new DataTransfer();dt.items.add(f);var inp=document.getElementById('batchFile');inp.files=dt.files;importBatch(inp);}
-}
-function findColIdx(header,names){
- for(var i=0;i<header.length;i++){
-   var h=String(header[i]||'').trim();
-   for(var n=0;n<names.length;n++){if(h===names[n])return i;}
- }
- return -1;
-}
-function importBatch(input){
- var file=input.files&&input.files[0];
- if(!file)return;
- var reader=new FileReader();
- reader.onload=function(e){
-  try{
-   var data=new Uint8Array(e.target.result);
-   var wb=XLSX.read(data,{type:'array'});
-   var ws=wb.Sheets[wb.SheetNames[0]];
-   var rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});
-   if(!rows.length){toast('Файл пуст');return;}
-   var header=rows[0];
-   var idxName=findColIdx(header,['Номенклатура','Номенклатура (Код или Номенклатура)']);
-   var idxVI=findColIdx(header,['Вариант исполнения (ВИ)','Вариант исполнения']);
-   var idxPS=findColIdx(header,['Плановая себестоимость (ПС)','ПС']);
-   var idxSO=findColIdx(header,['Сдельные операции (СО)','СО']);
-   var idxRT=findColIdx(header,['Расход ткани (РТ)','РТ']);
-   var idxPrice=findColIdx(header,['Цена м.пог.','Цена м.пог','Цена']);
-   var idxMS=findColIdx(header,['Материальная себестоимость (МС)','МС']);
-   var idxFS=findColIdx(header,['Фабричная себестоимость (ФС)','ФС']);
-   var idxBC=findColIdx(header,['Базовая цена (БЦ)','БЦ']);
-   if(idxName<0){toast('Не найдена колонка «Номенклатура»');return;}
-   S.batch=[];
-   for(var r=1;r<rows.length;r++){
-     var row=rows[r];
-     if(!row||!row[idxName])continue;
-     S.batch.push({
-       name:String(row[idxName]||''),
-       vi:idxVI>=0?String(row[idxVI]||''):'',
-       PS:idxPS>=0?num(row[idxPS]):0,
-       SO:idxSO>=0?num(row[idxSO]):0,
-       RT:idxRT>=0?num(row[idxRT]):0,
-       PRICE:idxPrice>=0?num(row[idxPrice]):0,
-       MS:idxMS>=0?num(row[idxMS]):0,
-       FS:idxFS>=0?num(row[idxFS]):0,
-       BC:idxBC>=0?num(row[idxBC]):0
-     });
-   }
-   renderBatchPreview();
-   toast('Загружено строк: '+S.batch.length);
-  }catch(err){
-   console.error(err);toast('Ошибка чтения файла: '+err.message);
-  }
- };
- reader.readAsArrayBuffer(file);
-}
-function renderBatchPreview(){
- var info=document.getElementById('batchInfo');
- var box=document.getElementById('batchPreview');
- if(!S.batch.length){info.textContent='Файл не загружен.';box.style.display='none';return;}
- info.innerHTML='Загружено строк: <b>'+S.batch.length+'</b>. При расчёте по категориям результат будет ×'+S.categoryPrices.length+'.';
- var h='<table class="data-table"><thead><tr><th>#</th><th>Номенклатура</th><th>ВИ</th><th class="cell-num">ПС</th><th class="cell-num">СО</th><th class="cell-num">РТ</th><th class="cell-num">Цена</th></tr></thead><tbody>';
- for(var i=0;i<S.batch.length;i++){var r=S.batch[i];
-   h+='<tr><td>'+(i+1)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.vi)+'</td>'
-     +'<td class="cell-num">'+fmt2(r.PS)+'</td><td class="cell-num">'+fmt2(r.SO)+'</td>'
-     +'<td class="cell-num">'+fmt2(r.RT)+'</td><td class="cell-num">'+(r.PRICE?fmt2(r.PRICE):'<i>—</i>')+'</td></tr>';
- }
- h+='</tbody></table>';
- box.innerHTML=h;box.style.display='block';
-}
-
-/* ============================================================
-   Расчёт
-   ============================================================ */
-function computeMS(ps,rt,price,nds){
- return (num(ps)+num(rt)*num(price))/(num(nds)||1);
-}
-function getRowPrice(row,catPrice){
- if(catPrice!=null)return catPrice;
- if(num(row.PRICE)>0)return num(row.PRICE);
- return num(S.src.PRICE);
-}
-function calcRow(row,catPrice){
- var price=getRowPrice(row,catPrice);
- var ms=computeMS(row.PS,row.RT,price,S.src.NDS);
- var ctx={
-   PS:num(row.PS),SO:num(row.SO),RT:num(row.RT),
-   PRICE:num(price),NDS:num(S.src.NDS||0),
-   MS:ms,BC:num(row.BC)
- };
- var interVals={};
- var savedByName={};
- var hist=[];
- var run=0;
- for(var i=0;i<S.steps.length;i++){
-   var st=S.steps[i];
-   if(!st.on)continue;
-   var a=(st.a==='prev')?run:kVal(st.a,st,ctx,interVals);
-   var b=kVal(st.b,st,ctx,interVals);
-   var res=applyOp(st.op,a,b);
-   run=res;
-   if(st.save){
-     interVals[st.sid]=res;
-     savedByName[st.saveName]=res;
-   }
-   hist.push({
-     n:i+1,
-     aLabel:(st.a==='prev')?'результат пред. шага':(st.a==='num'?('Число '+(st.anum||'')):labelOf(st.a)),
-     op:OPK[st.op]||st.op,
-     bLabel:labelOf(st.b),
-     bVal:(st.op==='=')?'':(st.b==='num'?num(st.bnum):b),
-     res:res
-   });
- }
- return {ms:ms,price:price,run:run,savedByName:savedByName,hist:hist};
-}
-function calc(){
- var rows=S.batch.length?S.batch:[{name:'Ручной расчёт',vi:'',PS:S.src.PS,SO:S.src.SO,RT:S.src.RT,PRICE:S.src.PRICE,MS:S.src.MS,BC:S.src.BC}];
- S.results=[];
- for(var r=0;r<rows.length;r++){
-   var row=rows[r];
-   if(S.categoryEnabled){
-     for(var c=0;c<S.categoryPrices.length;c++){
-       var cat=S.categoryPrices[c];
-       var res=calcRow(row,cat.price);
-       S.results.push({name:row.name,vi:row.vi,category:cat.name,price:cat.price,
-                       MS:res.ms,saved:res.savedByName,itog:res.run,hist:res.hist});
-     }
-   }else{
-     var res2=calcRow(row,null);
-     S.results.push({name:row.name,vi:row.vi,category:'',price:res2.price,
-                     MS:res2.ms,saved:res2.savedByName,itog:res2.run,hist:res2.hist});
-   }
- }
- S.histRowIdx=0;
- renderResults();renderHistory();updHistSel();
- toast('Рассчитано: '+S.results.length+' строк');
-}
-function getSavedNames(){
- var names=[],seen={};
- for(var i=0;i<S.steps.length;i++){
-   var st=S.steps[i];
-   if(st.on&&st.save&&st.saveName&&!seen[st.saveName]){seen[st.saveName]=true;names.push(st.saveName);}
- }
- return names;
-}
-function renderResults(){
- var info=document.getElementById('resultsInfo');
- var wrap=document.getElementById('resultsWrap');
- var empty=document.getElementById('resultsEmpty');
- if(!S.results.length){info.textContent='Расчёт ещё не выполнялся.';wrap.style.display='none';empty.style.display='block';return;}
- info.innerHTML='Строк в результате: <b>'+S.results.length+'</b>'+(S.categoryEnabled?' (по категориям)':'');
- empty.style.display='none';
- var savedNames=getSavedNames();
- var h='<table class="data-table"><thead><tr>';
- h+='<th>#</th><th>Номенклатура</th><th>ВИ</th>';
- if(S.categoryEnabled)h+='<th>Категория</th>';
- h+='<th>МС</th>';
- for(var k=0;k<savedNames.length;k++)h+='<th>'+esc(savedNames[k])+'</th>';
- h+='<th>Итого</th></tr></thead><tbody>';
- for(var i=0;i<S.results.length;i++){
-   var r=S.results[i];
-   h+='<tr><td>'+(i+1)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.vi)+'</td>';
-   if(S.categoryEnabled)h+='<td>'+esc(r.category)+'</td>';
-   h+='<td class="cell-num">'+fmt2(r.MS)+'</td>';
-   for(var k=0;k<savedNames.length;k++){
-     var v=r.saved[savedNames[k]];
-     h+='<td class="cell-num">'+(v===undefined?'—':fmt2(v))+'</td>';
-   }
-   h+='<td class="cell-num"><b>'+fmt2(r.itog)+'</b></td></tr>';
- }
- h+='</tbody></table>';
- wrap.innerHTML=h;wrap.style.display='block';
-}
-function updHistSel(){
- var sel=document.getElementById('histSel');var h='';
- for(var i=0;i<S.results.length;i++){
-   var r=S.results[i];
-   var lab=(i+1)+'. '+r.name+(r.category?' — '+r.category:'');
-   h+='<option value="'+i+'"'+(i===S.histRowIdx?' selected':'')+'>'+esc(lab)+'</option>';
- }
- sel.innerHTML=h||'<option>— нет данных —</option>';
-}
-function renderHistory(){
- var tb=document.getElementById('histBody');var h='';
- if(!S.results.length){tb.innerHTML='<tr><td colspan="6" class="small">Нет данных — сначала рассчитайте.</td></tr>';return;}
- var r=S.results[S.histRowIdx]||S.results[0];
- if(!r||!r.hist){tb.innerHTML='<tr><td colspan="6" class="small">Нет истории.</td></tr>';return;}
- for(var i=0;i<r.hist.length;i++){
-   var x=r.hist[i];
-   h+='<tr><td>'+x.n+'</td><td>'+esc(x.aLabel)+'</td><td>'+esc(x.op)+'</td><td>'+esc(x.bLabel)+'</td>'
-     +'<td class="cell-num">'+(x.bVal===''?'':fmt2(x.bVal))+'</td>'
-     +'<td class="cell-num">'+fmt2(x.res)+'</td></tr>';
- }
- tb.innerHTML=h;
- var sel=document.getElementById('histSel');
- sel.value=String(S.histRowIdx);
-}
-
-/* ============================================================
-   «Записать МС» — для ручного режима
-   ============================================================ */
-function writeMS(){
- if(S.batch.length){
-   var sample=S.batch[0];
-   var price=getRowPrice(sample,null);
-   var ms=computeMS(sample.PS,sample.RT,price,S.src.NDS);
-   toast('МС по 1-й строке: '+fmt2(ms)+' (в пакете МС считается для каждой строки)');
-   return;
- }
- var v=computeMS(S.src.PS,S.src.RT,S.src.PRICE,S.src.NDS);
- S.src.MS=r2(v);
- document.getElementById('src_MS').value=S.src.MS;
- toast('МС записано: '+fmt2(S.src.MS));
-}
-
-/* ============================================================
-   Экспорт Excel
-   ============================================================ */
-function exportExcel(){
- if(!S.results.length){toast('Сначала рассчитайте');return;}
- var savedNames=getSavedNames();
- var headers=['Номенклатура (Код или Номенклатура)','Вариант исполнения'];
- if(S.categoryEnabled)headers.push('Категория');
- headers.push('МС');
- for(var k=0;k<savedNames.length;k++)headers.push(savedNames[k]);
- headers.push('Итого');
- var data=[headers];
- for(var i=0;i<S.results.length;i++){
-   var r=S.results[i];
-   var row=[r.name,r.vi];
-   if(S.categoryEnabled)row.push(r.category);
-   row.push(r2(r.MS));
-   for(var k=0;k<savedNames.length;k++){
-     var v=r.saved[savedNames[k]];
-     row.push(v===undefined?'':r2(v));
-   }
-   row.push(r2(r.itog));
-   data.push(row);
- }
- var ws=XLSX.utils.aoa_to_sheet(data);
- var cols=[];
- for(var c=0;c<headers.length;c++)cols.push({wch:Math.max(14,Math.min(40,headers[c].length+4))});
- ws['!cols']=cols;
- var wb=XLSX.utils.book_new();
- XLSX.utils.book_append_sheet(wb,ws,'Расчёт');
-
- if(S.results.length){
-   var hh=['#','Номенклатура','ВИ'];
-   if(S.categoryEnabled)hh.push('Категория');
-   hh.push('Шаг','Источник A','Операция','Источник B','Значение B','Результат шага');
-   var hd=[hh];
-   for(var i=0;i<S.results.length;i++){
-     var r=S.results[i];
-     for(var j=0;j<r.hist.length;j++){
-       var x=r.hist[j];
-       var rr=[i+1,r.name,r.vi];
-       if(S.categoryEnabled)rr.push(r.category);
-       rr.push(x.n,x.aLabel,x.op,x.bLabel,x.bVal===''?'':r2(x.bVal),r2(x.res));
-       hd.push(rr);
-     }
-   }
-   var wsH=XLSX.utils.aoa_to_sheet(hd);
-   XLSX.utils.book_append_sheet(wb,wsH,'История');
- }
-
- XLSX.writeFile(wb,'Расчет_по_категориям.xlsx');
- toast('Excel выгружен');
-}
-
-/* ============================================================
-   JSON экспорт/импорт
-   ============================================================ */
-function exportJSON(){
- var data=JSON.stringify(S,null,2);
- var blob=new Blob([data],{type:'application/json'});
- var a=document.createElement('a');
- a.href=URL.createObjectURL(blob);
- a.download='konstruktor_расчет.json';
- a.click();
-}
-function importJSON(inp){
- var f=inp.files&&inp.files[0];if(!f)return;
- var r=new FileReader();
- r.onload=function(){
-   try{
-     var data=JSON.parse(r.result);
-     var d=defState();
-     for(var k in d){if(!(k in data))data[k]=d[k];}
-     S=data;
-     renderAll();updHistSel();renderHistory();
-     toast('JSON загружен');
-   }catch(e){toast('Не удалось прочитать JSON');}
- };
- r.readAsText(f);
-}
-
-/* ============================================================
-   Общий рендер
-   ============================================================ */
-function renderAll(){
- renderStatic();
- renderCategories();
- renderSteps();
- renderInter();
- renderBatchPreview();
- renderResults();
- updHistSel();
- renderHistory();
-}
-function setNum(gr,id,el){S[gr][id]=num(String(el.value).replace(',','.'));}
-
-/* ============================================================
-   Запуск
-   ============================================================ */
-(function(){
- S=defState();
- loadCats();
- renderAll();
- var d=new Date();
- var dd=('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear();
- document.body.setAttribute('data-print-date',dd);
-})();
-</script>
+<script src="../js/share.js"></script>
+<script src="../js/common.js"></script>
+<script src="../js/constructor.js"></script>
+<script>PricingConstructor.init('batch');</script>
 </body>
 </html>
