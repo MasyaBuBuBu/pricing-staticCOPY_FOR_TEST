@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <title>КОНСТРУКТОР РАСЧЁТА ЦЕНЫ пакетная обработка</title>
-<link rel="stylesheet" href="../css/common.css">
 <script src="../lib/xlsx.full.min.js"></script>
 <script>
 if (typeof XLSX === 'undefined') {
@@ -11,76 +10,84 @@ if (typeof XLSX === 'undefined') {
 }
 </script>
 <style>
-  /* === Копия common.css: работает и автономно, вне сайта === */
-  * { box-sizing: border-box; }
-  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; background: #f7fafc; color: #1a202c; }
-  header { background: #2b6cb0; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
-  header h1 { margin: 0; font-size: 20px; }
-  header a { color: #fff; text-decoration: none; opacity: .9; }
-  header a:hover { opacity: 1; text-decoration: underline; }
-  main { max-width: 1100px; margin: 0 auto; padding: 20px; }
-  section { background: #fff; border: 1px solid #cbd5e0; border-radius: 8px; padding: 16px 20px; margin-bottom: 18px; }
-  h2 { margin: 0 0 10px; font-size: 18px; }
-  button { padding: 6px 16px; background: #2b6cb0; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; }
-  button:hover { background: #2c5282; }
-  button:disabled { background: #a0aec0; cursor: not-allowed; }
-  input[type="file"] { margin-right: 8px; max-width: 260px; }
-  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
-  .card { display: block; background: #fff; border: 1px solid #cbd5e0; border-radius: 8px; padding: 16px; text-decoration: none; color: #1a202c; }
-  .card:hover { border-color: #2b6cb0; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
-  .card h3 { margin: 0 0 6px; font-size: 16px; color: #2b6cb0; }
-  .card p { margin: 0; font-size: 13px; color: #4a5568; }
-  .table-container { max-height: 350px; overflow-y: auto; border: 1px solid #cbd5e0; border-radius: 6px; margin-top: 10px; }
-  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 0; }
-  .data-table th, .data-table td { border: 1px solid #cbd5e0; padding: 8px 10px; text-align: left; }
-  .data-table th { background: #edf2f7; position: sticky; top: 0; z-index: 10; font-weight: 600; }
-  .data-table th, .data-table td { white-space: nowrap; }
-  .data-table td.cell-num, .data-table th.cell-num { text-align: right; font-variant-numeric: tabular-nums; }
-  .data-table td.cell-empty { text-align: center; color: #a0aec0; }
-  .data-table th { vertical-align: middle; }
-  .data-table tr:nth-child(even) { background: #f7fafc; }
-  .data-table tr:hover { background: #ebf8ff; }
-  .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  .section-header h3 { margin: 0; }
-  .input-new { width: 110px; padding: 4px; border: 1px solid #cbd5e0; border-radius: 4px; }
-  .btn-save-row { padding: 4px 12px; background: #2b6cb0; color: white; border: none; border-radius: 4px; cursor: pointer; }
-  .btn-save-row:hover { background: #2c5282; }
-  .btn-csv { background: #38a169; }
-  .btn-csv:hover { background: #276749; }
-  .btn-json { background: #805ad5; }
-  .btn-json:hover { background: #6b46c1; }
-  .share-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 4px 0 14px; }
-  .share-bar label { font-size: 13px; color: #4a5568; display: flex; align-items: center; gap: 6px; }
-  .btn-home { display: inline-block; padding: 6px 14px; background: #718096; color: #fff; text-decoration: none; border-radius: 4px; font-size: 14px; }
-  .btn-home:hover { background: #4a5568; }
+/* ===== Встроенная копия common.css (автономный режим; на сайте её перекроет ../css/common.css) ===== */
+* { box-sizing: border-box; }
+body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; background: #f7fafc; color: #1a202c; }
+header { background: #2b6cb0; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+header h1 { margin: 0; font-size: 20px; }
+header a { color: #fff; text-decoration: none; opacity: .9; }
+header a:hover { opacity: 1; text-decoration: underline; }
+main { max-width: 1100px; margin: 0 auto; padding: 20px; }
+section { background: #fff; border: 1px solid #cbd5e0; border-radius: 8px; padding: 16px 20px; margin-bottom: 18px; }
+h2 { margin: 0 0 10px; font-size: 18px; }
+button { padding: 6px 16px; background: #2b6cb0; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; }
+button:hover { background: #2c5282; }
+button:disabled { background: #a0aec0; cursor: not-allowed; }
+input[type="file"] { margin-right: 8px; max-width: 260px; }
+.table-container { max-height: 350px; overflow-y: auto; border: 1px solid #cbd5e0; border-radius: 6px; margin-top: 10px; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 0; }
+.data-table th, .data-table td { border: 1px solid #cbd5e0; padding: 8px 10px; text-align: left; }
+.data-table th { background: #edf2f7; position: sticky; top: 0; z-index: 10; font-weight: 600; }
+.data-table th, .data-table td { white-space: nowrap; }
+.data-table td.cell-num, .data-table th.cell-num { text-align: right; font-variant-numeric: tabular-nums; }
+.data-table td.cell-empty { text-align: center; color: #a0aec0; }
+.data-table th { vertical-align: middle; }
+.data-table tr:nth-child(even) { background: #f7fafc; }
+.data-table tr:hover { background: #ebf8ff; }
+.btn-csv { background: #38a169; }
+.btn-csv:hover { background: #276749; }
+.btn-json { background: #805ad5; }
+.btn-json:hover { background: #6b46c1; }
+.btn-home { display: inline-block; padding: 6px 14px; background: #718096; color: #fff; text-decoration: none; border-radius: 4px; font-size: 14px; }
+.btn-home:hover { background: #4a5568; }
+@media print {
+  .share-bar, button, input, .no-print, header a { display: none !important; }
+  header { background: #fff !important; color: #000 !important; border-bottom: 2px solid #000; }
+  body::before {
+    content: "Расчёт цены — " attr(data-page-title) " — выгружено: " attr(data-print-date) ". Документ на согласование.";
+    display: block; font-size: 13px; margin-bottom: 10px; font-style: italic;
+  }
+  section { border: 1px solid #999; break-inside: avoid; }
+  .table-container { max-height: none !important; overflow: visible !important; }
+  .data-table tr:hover { background: transparent; }
+}
 
-  /* === Стили конкретной страницы (из файла 2) === */
-  .coef-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
-  .coef-grid label { font-size: 13px; display: flex; flex-direction: column; gap: 2px; }
-  .coef-grid input { padding: 4px 6px; border: 1px solid #cbd5e0; border-radius: 4px; }
-  h4 { margin: 14px 0 6px; }
-  .step-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 6px; background: #f7fafc; }
-  .step-row.step-off { opacity: .5; }
-  .step-num { font-weight: bold; min-width: 26px; }
-  .step-row select, .step-row input[type="number"] { padding: 4px; border: 1px solid #cbd5e0; border-radius: 4px; max-width: 230px; }
-  .step-row .input-new { max-width: 160px; }
-  button.mini { padding: 2px 8px; background: #718096; font-size: 12px; }
-  .save-flag { font-size: 12px; white-space: nowrap; }
-  .drop-zone { border: 2px dashed #a0aec0; border-radius: 8px; padding: 24px; text-align: center; color: #4a5568; cursor: pointer; }
-  .drop-zone.drag { border-color: #2b6cb0; background: #ebf8ff; }
-  .src-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
-  .src-grid label { font-size: 13px; display: flex; flex-direction: column; gap: 2px; }
-  .src-grid input { padding: 4px 6px; border: 1px solid #cbd5e0; border-radius: 4px; }
-
-  /* === Раскрывающиеся блоки === */
-  details.fold { border: 1px solid #cbd5e0; border-radius: 6px; margin: 10px 0 0; background: #f7fafc; }
-  details.fold > summary { cursor: pointer; font-weight: 600; font-size: 15px; color: #2b6cb0; padding: 8px 12px; user-select: none; list-style: none; display: flex; align-items: center; gap: 8px; }
-  details.fold > summary::-webkit-details-marker { display: none; }
-  details.fold > summary::before { content: "\25B8"; display: inline-block; transition: transform .15s; font-size: 13px; color: #718096; }
-  details.fold[open] > summary::before { transform: rotate(90deg); }
-  details.fold > .fold-body { padding: 4px 12px 12px; background: #fff; border-top: 1px solid #e2e8f0; border-radius: 0 0 6px 6px; }
-  details.fold > .fold-body h4 { margin-top: 10px; }
-  details.fold > summary .fold-note { font-size: 12px; font-weight: 400; color: #718096; margin-left: auto; }
+/* ===== Стили страницы ===== */
+.chk { font-size: 12px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.small { font-size: 12px; color: #4a5568; }
+.hint { font-size: 12px; color: #718096; margin: 8px 0 0; }
+.src-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.src-grid label { font-size: 13px; display: flex; flex-direction: column; gap: 2px; }
+.src-grid input { padding: 4px 6px; border: 1px solid #cbd5e0; border-radius: 4px; width: 100%; }
+.coef-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.coef-grid label { font-size: 13px; display: flex; flex-direction: column; gap: 2px; }
+.coef-grid input { padding: 4px 6px; border: 1px solid #cbd5e0; border-radius: 4px; width: 100%; }
+.block-det { border: 1px solid #cbd5e0; border-radius: 8px; margin: 10px 0; background: #fff; }
+.block-det > summary { cursor: pointer; padding: 8px 12px; font-weight: 600; color: #2b6cb0; user-select: none; list-style: none; }
+.block-det > summary::-webkit-details-marker { display: none; }
+.block-det > summary::before { content: "\25B8"; display: inline-block; margin-right: 8px; transition: transform .15s; }
+.block-det[open] > summary::before { transform: rotate(90deg); }
+.block-det > .block-body { padding: 2px 12px 12px; }
+.sub-det { border: 1px solid #e2e8f0; border-radius: 6px; margin: 8px 0; background: #f7fafc; }
+.sub-det > summary { cursor: pointer; padding: 6px 10px; font-weight: 600; font-size: 14px; color: #2d3748; user-select: none; list-style: none; }
+.sub-det > summary::-webkit-details-marker { display: none; }
+.sub-det > summary::before { content: "\25B8"; display: inline-block; margin-right: 8px; transition: transform .15s; }
+.sub-det[open] > summary::before { transform: rotate(90deg); }
+.sub-det > .block-body { padding: 2px 10px 10px; }
+.sum-hint { font-size: 12px; color: #718096; font-weight: 400; margin-left: 8px; }
+.step-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 6px; background: #f7fafc; }
+.step-row.step-off { opacity: .5; }
+.step-num { font-weight: bold; min-width: 26px; }
+.step-row select { padding: 4px; border: 1px solid #cbd5e0; border-radius: 4px; max-width: 230px; }
+.step-row input[type="number"] { padding: 4px; border: 1px solid #cbd5e0; border-radius: 4px; width: 90px; }
+.step-row input.input-a { width: 80px; }
+button.mini { padding: 2px 8px; background: #718096; font-size: 12px; }
+.save-flag { font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
+.drop-zone { border: 2px dashed #a0aec0; border-radius: 8px; padding: 24px; text-align: center; color: #4a5568; cursor: pointer; }
+.drop-zone.drag { border-color: #2b6cb0; background: #ebf8ff; }
+.cat-table input[type=text] { width: 160px; }
+.cat-table input[type=number] { width: 90px; }
+#toast { position: fixed; right: 16px; bottom: 16px; background: #2b6cb0; color: #fff; padding: 10px 16px; border-radius: 8px; display: none; max-width: 420px; box-shadow: 0 2px 10px rgba(0,0,0,.3); z-index: 99; }
 </style>
 </head>
 <body data-page-title="КОНСТРУКТОР РАСЧЁТА ЦЕНЫ пакетная обработка" data-print-date="">
@@ -95,18 +102,20 @@ if (typeof XLSX === 'undefined') {
   <p><a href="constructorone.html">📦 Перейти к индивидуальному конструктору →</a></p>
 </section>
 
+<!-- ============ ЗАГРУЗКА ============ -->
 <section class="no-print">
   <h2>Загрузка данных (пакет)</h2>
   <div class="drop-zone" id="dropZone" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropFile(event)">
     <p style="margin:0 0 8px;"><button type="button" onclick="document.getElementById('batchFile').click()">Загрузить</button></p>
     <p style="margin:0;font-size:13px;color:#718096;">или перетащите сюда .xlsx / .xls / .csv</p>
+    <input type="file" id="batchFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="importBatch(this)">
   </div>
-  <input type="file" id="batchFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="importBatch(this)">
-  <p id="batchInfo" style="font-size:13px;color:#4a5568;">Файл не загружен.</p>
+  <p id="batchInfo" class="hint">Файл не загружен.</p>
   <div id="batchPreview" class="table-container" style="max-height:240px;display:none"></div>
-  <p style="font-size:12px;color:#718096;">Колонки: Номенклатура, ВИ, ПС, СО, РТ, Цена м.пог., МС, ФС, БЦ</p>
+  <p style="font-size:12px;color:#718096;margin:8px 0 0;">Колонки: Номенклатура, ВИ, ПС, СО, РТ, Цена м.пог., МС, ФС, БЦ</p>
 </section>
 
+<!-- ============ ИСХОДНЫЕ ДАННЫЕ ============ -->
 <section>
   <h2>Исходные данные (значения по умолчанию / ручной режим)</h2>
   <div class="src-grid">
@@ -118,16 +127,17 @@ if (typeof XLSX === 'undefined') {
     <label>СО, руб. <input id="src_SO" type="number" step="any" oninput="setNum('src','SO',this)"></label>
     <label>БЦ, руб. <input id="src_BC" type="number" step="any" oninput="setNum('src','BC',this)"></label>
   </div>
-  <p style="margin:10px 0 0;"><button onclick="writeMS()">Записать МС (по формуле)</button></p>
-  <p style="font-size:12px;color:#718096;margin:8px 0 0;">МС = (ПС + РТ × Цена м.пог.) / НДС, К. В пакетном режиме МС вычисляется для каждой строки автоматически.</p>
+  <p style="margin:10px 0 0;"><button id="btnWriteMs" onclick="writeMS()">Записать МС (по формуле)</button></p>
+  <p class="hint">МС = (ПС + РТ × Цена м.пог.) / НДС, К. В пакетном режиме МС вычисляется для каждой строки автоматически.</p>
 </section>
 
+<!-- ============ КОЭФФИЦИЕНТЫ И НАЦЕНКИ ============ -->
 <section>
   <h2>Коэффициенты и наценки</h2>
 
-  <details class="fold">
+  <details class="block-det">
     <summary>Умножить на коэффициент</summary>
-    <div class="fold-body">
+    <div class="block-body">
       <div class="coef-grid">
         <label>Упаковка, К<input id="mult_upak" type="number" step="any" oninput="setNum('mult','upak',this)"></label>
         <label>НДС, К<input id="mult_nds" type="number" step="any" oninput="setNum('mult','nds',this)"></label>
@@ -143,9 +153,9 @@ if (typeof XLSX === 'undefined') {
     </div>
   </details>
 
-  <details class="fold">
+  <details class="block-det">
     <summary>Разделить на коэффициент</summary>
-    <div class="fold-body">
+    <div class="block-body">
       <div class="coef-grid">
         <label>НДС, К<input id="div_nds" type="number" step="any" oninput="setNum('div','nds',this)"></label>
         <label>Произвольный, К<input id="div_custom" type="number" step="any" oninput="setNum('div','custom',this)"></label>
@@ -153,9 +163,9 @@ if (typeof XLSX === 'undefined') {
     </div>
   </details>
 
-  <details class="fold">
-    <summary>Наценка в руб.<span class="fold-note">чтобы сумма вычиталась — впишите её со знаком минус</span></summary>
-    <div class="fold-body">
+  <details class="block-det">
+    <summary>Наценка в руб. <span class="sum-hint">чтобы сумма вычиталась — впишите её со знаком минус</span></summary>
+    <div class="block-body">
       <div class="coef-grid">
         <label>Паллет, руб.<input id="sum_pallet" type="number" step="any" oninput="setNum('sum','pallet',this)"></label>
         <label>Ящик, руб.<input id="sum_box" type="number" step="any" oninput="setNum('sum','box',this)"></label>
@@ -165,9 +175,9 @@ if (typeof XLSX === 'undefined') {
     </div>
   </details>
 
-  <details class="fold">
-    <summary>Наценка в %<span class="fold-note">чтобы процент вычитался — впишите его со знаком минус</span></summary>
-    <div class="fold-body">
+  <details class="block-det">
+    <summary>Наценка в % <span class="sum-hint">чтобы процент вычитался — впишите его со знаком минус</span></summary>
+    <div class="block-body">
       <div class="coef-grid">
         <label>Лог. бонус, %<input id="pct_logb" type="number" step="any" oninput="setNum('pct','logb',this)"></label>
         <label>Факторинг, %<input id="pct_fakt" type="number" step="any" oninput="setNum('pct','fakt',this)"></label>
@@ -180,73 +190,77 @@ if (typeof XLSX === 'undefined') {
   </details>
 </section>
 
+<!-- ============ КАТЕГОРИИ ============ -->
 <section>
-  <details class="fold" id="catFold">
-    <summary>Категории ткани</summary>
-    <div class="fold-body">
-      <p><label><input type="checkbox" id="catEnable" onchange="toggleCategory(this)"> Рассчитать по категориям</label></p>
+  <h2>Категории ткани</h2>
+  <details class="block-det">
+    <summary>Настройки категорий и цены</summary>
+    <div class="block-body">
+      <p><label class="chk"><input type="checkbox" id="catEnable" onchange="toggleCategory(this)"> Рассчитать по категориям</label></p>
       <div class="table-container" style="max-height:220px;">
-        <table class="data-table cat-table" id="catTable">
+        <table class="data-table cat-table">
           <thead><tr><th>Категория</th><th>Текущая цена</th></tr></thead>
           <tbody id="catBody"></tbody>
         </table>
       </div>
-      <p style="font-size:12px;color:#718096;margin:8px 0 0;">При включённом признаке для каждой строки выполняется расчёт по всем категориям (6 шт.). Цена м.пог. берётся из категории. Если признак выключен — берётся из загруженного файла, а если там пусто — из поля «Цена м.пог., руб.».</p>
-      <p style="margin:10px 0 0;"><button id="btnSaveCats" class="btn-save-row" onclick="saveCats()">Сохранить цены категорий</button></p>
+      <p class="hint">При включённом признаке для каждой строки выполняется расчёт по всем категориям (6 шт.). Цена м.пог. берётся из категории. Если признак выключен — берётся из загруженного файла, а если там пусто — из поля «Цена м.пог., руб.».</p>
+      <p style="margin:10px 0 0;"><button id="btnSaveCats" onclick="saveCats()">Сохранить цены категорий</button></p>
     </div>
   </details>
 </section>
 
+<!-- ============ ШАГИ ============ -->
 <section>
   <h2>Шаги расчёта (порядок = порядок применения)</h2>
   <p>
-    <button onclick="addStep()">+ Добавить шаг</button>
-    <button onclick="addManualInter()">+ Запомнить промежуточное значение</button>
+    <button id="btnAddStep" onclick="addStep()">+ Добавить шаг</button>
+    <button id="btnAddSaved" onclick="addManualInter()">+ Запомнить промежуточное значение</button>
   </p>
-  <div id="steps"></div>
-  <p style="font-size:12px;color:#718096;margin:8px 0 0;">Галочка слева — включить шаг. Стрелки — порядок. Крестик — удалить. «Взять значение» — начать шаг с выбранного значения. Действие — операция над значением (× умножить, ÷ разделить, + прибавить, − вычесть, + % процент, − % процент, = взять значение). Галочка «сохранить в промежуточные» — значение попадёт отдельной колонкой в выгрузку.</p>
+  <div id="stepsBox"></div>
+  <p class="hint">Галочка слева — включить шаг. Стрелки — порядок. Крестик — удалить. «Взять значение» — начать шаг с выбранного значения. Действие — операция над значением (× умножить, ÷ разделить, + прибавить, − вычесть, + % процент, − % процент, = взять значение). В пакетном режиме src_* — это значения текущей строки (МС вычисляется по формуле). Галочка «в промежуточные» — значение попадёт отдельной колонкой в выгрузку.</p>
 </section>
 
+<!-- ============ ДЕЙСТВИЯ ============ -->
 <section>
   <h2>Действия</h2>
-  <p class="share-bar">
-    <button onclick="calc()" style="font-weight:700;background:#38a169;">Рассчитать</button>
-    <button class="btn-csv" onclick="exportExcel()">Выгрузить в Excel</button>
-    <button class="btn-json" onclick="exportJSON()">Экспорт JSON</button>
-    <button onclick="document.getElementById('importFile').click()">Импорт JSON</button>
+  <p>
+    <button id="btnCalc" onclick="calc()" style="background:#38a169;">Рассчитать</button>
+    <button class="btn-csv" id="btnExcel" onclick="exportExcel()">Выгрузить в Excel</button>
+    <button class="btn-json" id="btnExportJson" onclick="exportJSON()">Экспорт JSON</button>
+    <button id="btnImportJson" onclick="document.getElementById('importFile').click()">Импорт JSON</button>
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(this)">
-    <button style="background:#718096;" onclick="if(confirm('Сбросить всё?'))location.reload()">Обновить</button>
+    <button id="btnRefresh" onclick="if(confirm('Сбросить всё?'))location.reload()" style="background:#718096;">Обновить</button>
   </p>
 </section>
 
+<!-- ============ РЕЗУЛЬТАТЫ ============ -->
 <section>
   <h2>Результаты расчёта</h2>
-  <div id="resultsInfo" style="font-size:13px;color:#4a5568;">Расчёт ещё не выполнялся.</div>
-  <div id="resultsContainer" class="table-container" style="max-height:400px;margin-top:8px;">
-    <div id="resultsTable" style="font-size:13px;color:#718096;padding:8px;">Нажмите «Рассчитать».</div>
-  </div>
+  <p id="resultsInfo" class="hint" style="margin:0 0 4px;">Расчёт ещё не выполнялся.</p>
+  <div id="resultsWrap" class="table-container" style="max-height:400px;display:none;"></div>
+  <p class="small" id="resultsEmpty" style="margin:8px 0 0;">Нажмите «Рассчитать».</p>
+</section>
 
-  <h3 style="margin:16px 0 8px;">История шагов (без итоговых цифр)</h3>
-  <p class="share-bar">
-    <label>Строка результата
-      <select id="histSel" onchange="S.histRowIdx=+this.value;renderHistory()" style="padding:4px 6px;border:1px solid #cbd5e0;border-radius:4px;"></select>
-    </label>
-  </p>
+<!-- ============ ИСТОРИЯ ============ -->
+<section>
+  <h3 style="margin:0 0 10px;">История шагов (без итоговых цифр)</h3>
+  <p><label>Строка результата: <select id="histSel" onchange="S.histRowIdx=+this.value;renderHistory()"></select></label></p>
   <div class="table-container" style="max-height:300px;">
     <table class="data-table">
       <thead><tr><th>N</th><th>Источник A</th><th>Операция</th><th>Источник B</th><th>Значение B</th><th>Результат шага</th></tr></thead>
       <tbody id="histBody"></tbody>
     </table>
   </div>
-  <p style="font-size:12px;color:#718096;">Значения сохраняются по строкам — смотрите таблицу результатов. В выгрузку попадают отдельными колонками.</p>
 </section>
 
+<!-- ============ ПРОМЕЖУТОЧНЫЕ ============ -->
 <section>
   <h2>Промежуточные значения</h2>
   <div id="interList"></div>
-  <p style="font-size:12px;color:#718096;margin:8px 0 0;">Значения сохраняются по строкам — смотрите таблицу результатов. В выгрузку попадают отдельными колонками.</p>
+  <p class="hint">Значения сохраняются по строкам — смотрите таблицу результатов. В выгрузку попадают отдельными колонками.</p>
 </section>
 
+</main>
 <div id="toast"></div>
 
 <script>
@@ -340,7 +354,7 @@ function labelOf(key){
 function kVal(key,st,ctx,interVals){
  if(!key)return 0;
  if(key==='num')return st?num(st.bnum):0;
- if(key==='prev')return 0;
+ if(key==='prev')return 0; // handled separately
  if(key.indexOf('src_')===0){
    var id=key.slice(4);
    if(ctx&&(id in ctx))return ctx[id];
@@ -380,7 +394,7 @@ function renderStatic(){
 }
 
 /* ============================================================
-   Категории
+   Категории (+ сохранение в память браузера)
    ============================================================ */
 function renderCategories(){
  var h='';
@@ -400,16 +414,16 @@ function setCatPrice(i,el){S.categoryPrices[i].price=num(el.value);}
 function toggleCategory(el){S.categoryEnabled=el.checked;}
 function saveCats(){
  try{
-   localStorage.setItem('kb_cat_prices',JSON.stringify(S.categoryPrices));
-   toast('Цены категорий сохранены');
- }catch(e){toast('Не удалось сохранить: '+e.message);}
+  localStorage.setItem('batchCats',JSON.stringify({enabled:S.categoryEnabled,prices:S.categoryPrices}));
+  toast('Цены категорий сохранены — подхватятся при следующем открытии');
+ }catch(e){toast('Не удалось сохранить цены категорий');}
 }
-function loadSavedCats(){
+function loadCats(){
  try{
-   var raw=localStorage.getItem('kb_cat_prices');
-   if(!raw)return;
-   var arr=JSON.parse(raw);
-   if(arr&&arr.length===S.categoryPrices.length)S.categoryPrices=arr;
+  var s=localStorage.getItem('batchCats');
+  if(!s)return;
+  var d=JSON.parse(s);
+  if(d&&d.prices&&d.prices.length===S.categoryPrices.length){S.categoryPrices=d.prices;S.categoryEnabled=!!d.enabled;}
  }catch(e){}
 }
 
@@ -417,24 +431,25 @@ function loadSavedCats(){
    Шаги
    ============================================================ */
 function renderSteps(){
- var el=document.getElementById('steps');var h='';
+ var el=document.getElementById('stepsBox');var h='';
  for(var i=0;i<S.steps.length;i++){var st=S.steps[i];
   var showNum=(st.b==='num');
   h+='<div class="step-row'+(st.on?'':' step-off')+'">'
-   +'<label class="save-flag"><input type="checkbox" '+(st.on?'checked':'')+' onchange="togStep('+i+')"> вкл.</label>'
+   +'<span class="step-num">'+(i+1)+'</span>'
+   +'<label class="chk"><input type="checkbox" '+(st.on?'checked':'')+' onchange="togStep('+i+')"> вкл.</label>'
    +'<select onchange="setStep('+i+',\'a\',this.value)">'+optsA(st.a)+'</select>'
-   +'<input type="number" step="any" style="width:80px" placeholder="A" value="'+(st.a==='num'?esc(st.anum):'')+'" oninput="setAnum('+i+',this)">'
+   +'<input type="number" step="any" class="input-a" placeholder="A" value="'+(st.a==='num'?esc(st.anum):'')+'" oninput="setAnum('+i+',this)">'
    +'<select onchange="setStep('+i+',\'op\',this.value)">'+opts(OPS,st.op)+'</select>'
    +'<select onchange="setStep('+i+',\'b\',this.value)">'+optsB(st.b)+'</select>'
-   +'<input type="number" step="any" class="input-new" placeholder="число" value="'+(showNum?esc(st.bnum):'')+'" oninput="setBnum('+i+',this)">'
-   +'<button class="mini" onclick="moveStep('+i+',-1)">↑</button>'
-   +'<button class="mini" onclick="moveStep('+i+',1)">↓</button>'
-   +'<button class="mini" onclick="delStep('+i+')">✕</button>'
-   +'<div style="margin-top:5px"><label class="save-flag"><input type="checkbox" '+(st.save?'checked':'')+' onchange="togSave('+i+')"> сохранить в промежуточные</label> '
-   +'<input type="text" class="input-new" style="width:230px;max-width:230px" placeholder="имя значения" value="'+esc(st.saveName)+'" oninput="setSaveName('+i+',this)"></div>'
+   +'<input type="number" step="any" placeholder="число" value="'+(showNum?esc(st.bnum):'')+'" oninput="setBnum('+i+',this)">'
+   +'<button class="mini" onclick="moveStep('+i+',-1)" title="выше">↑</button>'
+   +'<button class="mini" onclick="moveStep('+i+',1)" title="ниже">↓</button>'
+   +'<button class="mini" onclick="delStep('+i+')" title="удалить">✕</button>'
+   +'<span class="save-flag"><label class="chk"><input type="checkbox" '+(st.save?'checked':'')+' onchange="togSave('+i+')"> в промежуточные</label>'
+   +'<input type="text" style="width:200px" placeholder="имя значения" value="'+esc(st.saveName)+'" onchange="setSaveName('+i+',this);renderSteps()"></span>'
    +'</div>';
  }
- el.innerHTML=h||'<div class="small" style="font-size:12px;color:#718096;">Шагов пока нет — нажмите «+ Добавить шаг».</div>';
+ el.innerHTML=h||'<div class="small">Шагов пока нет — нажмите «+ Добавить шаг».</div>';
 }
 function addStep(){
  S.steps.push({on:true,a:'prev',anum:0,op:'x',b:'num',bnum:0,save:false,saveName:'',sid:'st'+Date.now()+Math.floor(Math.random()*1000)});
@@ -456,10 +471,11 @@ function togSave(i){
  }
  renderAll();
 }
+/* Имя обновляется «молча», без перерисовки — курсор не слетает.
+   Перерисовка списков происходит по onchange (после выхода из поля). */
 function setSaveName(i,el){
  var st=S.steps[i];st.saveName=el.value;
  for(var j=0;j<S.inter.length;j++){if(S.inter[j].id===st.sid)S.inter[j].name=el.value;}
- renderSteps();
 }
 function moveStep(i,d){var j=i+d;if(j<0||j>=S.steps.length)return;var t=S.steps[i];S.steps[i]=S.steps[j];S.steps[j]=t;renderSteps();}
 function delStep(i){
@@ -471,16 +487,16 @@ function addManualInter(){S.inter.push({id:'u'+Date.now(),name:'Значение
 function renderInter(){
  var el=document.getElementById('interList');var h='';
  for(var i=0;i<S.inter.length;i++){var x=S.inter[i];
-  h+='<div class="share-bar">'
-   +'<input type="text" class="input-new" style="width:250px;max-width:250px" value="'+esc(x.name)+'" onchange="renInter('+i+',this)">';
+  h+='<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0;">'
+   +'<input type="text" style="width:250px;padding:4px 6px;border:1px solid #cbd5e0;border-radius:4px;" value="'+esc(x.name)+'" onchange="renInter('+i+',this)">';
   if(x.manual){
-    h+='<input type="number" step="any" class="input-new" value="'+x.value+'" onchange="setInterVal('+i+',this)">';
+    h+='<input type="number" step="any" style="width:110px;padding:4px 6px;border:1px solid #cbd5e0;border-radius:4px;" value="'+x.value+'" onchange="setInterVal('+i+',this)">';
   }else{
-    h+='<span style="font-size:12px;color:#718096;">(по строкам — см. таблицу результатов)</span>';
+    h+='<span class="small">(по строкам — см. таблицу результатов)</span>';
   }
   h+='<button class="mini" onclick="delInter('+i+')">✕</button></div>';
  }
- el.innerHTML=h||'<div style="font-size:12px;color:#718096;">Пока нет. Значения появляются, когда шаг сохранён, или добавьте вручную.</div>';
+ el.innerHTML=h||'<div class="small">Пока нет. Значения появляются, когда шаг сохранён, или добавьте вручную.</div>';
 }
 function renInter(i,el){
  S.inter[i].name=el.value||S.inter[i].name;
@@ -564,11 +580,11 @@ function renderBatchPreview(){
  var box=document.getElementById('batchPreview');
  if(!S.batch.length){info.textContent='Файл не загружен.';box.style.display='none';return;}
  info.innerHTML='Загружено строк: <b>'+S.batch.length+'</b>. При расчёте по категориям результат будет ×'+S.categoryPrices.length+'.';
- var h='<table class="data-table"><thead><tr><th>#</th><th>Номенклатура</th><th>ВИ</th><th>ПС</th><th>СО</th><th>РТ</th><th>Цена</th></tr></thead><tbody>';
+ var h='<table class="data-table"><thead><tr><th>#</th><th>Номенклатура</th><th>ВИ</th><th class="cell-num">ПС</th><th class="cell-num">СО</th><th class="cell-num">РТ</th><th class="cell-num">Цена</th></tr></thead><tbody>';
  for(var i=0;i<S.batch.length;i++){var r=S.batch[i];
    h+='<tr><td>'+(i+1)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.vi)+'</td>'
      +'<td class="cell-num">'+fmt2(r.PS)+'</td><td class="cell-num">'+fmt2(r.SO)+'</td>'
-     +'<td class="cell-num">'+fmt2(r.RT)+'</td><td class="cell-num">'+(r.PRICE?fmt2(r.PRICE):'<i style="color:#a0aec0;">—</i>')+'</td></tr>';
+     +'<td class="cell-num">'+fmt2(r.RT)+'</td><td class="cell-num">'+(r.PRICE?fmt2(r.PRICE):'<i>—</i>')+'</td></tr>';
  }
  h+='</tbody></table>';
  box.innerHTML=h;box.style.display='block';
@@ -651,9 +667,11 @@ function getSavedNames(){
 }
 function renderResults(){
  var info=document.getElementById('resultsInfo');
- var tbl=document.getElementById('resultsTable');
- if(!S.results.length){info.textContent='Расчёт ещё не выполнялся.';tbl.innerHTML='Нажмите «Рассчитать».';return;}
+ var wrap=document.getElementById('resultsWrap');
+ var empty=document.getElementById('resultsEmpty');
+ if(!S.results.length){info.textContent='Расчёт ещё не выполнялся.';wrap.style.display='none';empty.style.display='block';return;}
  info.innerHTML='Строк в результате: <b>'+S.results.length+'</b>'+(S.categoryEnabled?' (по категориям)':'');
+ empty.style.display='none';
  var savedNames=getSavedNames();
  var h='<table class="data-table"><thead><tr>';
  h+='<th>#</th><th>Номенклатура</th><th>ВИ</th>';
@@ -673,7 +691,7 @@ function renderResults(){
    h+='<td class="cell-num"><b>'+fmt2(r.itog)+'</b></td></tr>';
  }
  h+='</tbody></table>';
- tbl.innerHTML=h;
+ wrap.innerHTML=h;wrap.style.display='block';
 }
 function updHistSel(){
  var sel=document.getElementById('histSel');var h='';
@@ -686,9 +704,9 @@ function updHistSel(){
 }
 function renderHistory(){
  var tb=document.getElementById('histBody');var h='';
- if(!S.results.length){tb.innerHTML='<tr><td colspan="6" style="text-align:center;color:#a0aec0;">Нет данных — сначала рассчитайте.</td></tr>';return;}
+ if(!S.results.length){tb.innerHTML='<tr><td colspan="6" class="small">Нет данных — сначала рассчитайте.</td></tr>';return;}
  var r=S.results[S.histRowIdx]||S.results[0];
- if(!r||!r.hist){tb.innerHTML='<tr><td colspan="6" style="text-align:center;color:#a0aec0;">Нет истории.</td></tr>';return;}
+ if(!r||!r.hist){tb.innerHTML='<tr><td colspan="6" class="small">Нет истории.</td></tr>';return;}
  for(var i=0;i<r.hist.length;i++){
    var x=r.hist[i];
    h+='<tr><td>'+x.n+'</td><td>'+esc(x.aLabel)+'</td><td>'+esc(x.op)+'</td><td>'+esc(x.bLabel)+'</td>'
@@ -818,11 +836,11 @@ function setNum(gr,id,el){S[gr][id]=num(String(el.value).replace(',','.'));}
    ============================================================ */
 (function(){
  S=defState();
- loadSavedCats();
- try{
-   document.body.setAttribute('data-print-date',new Date().toLocaleDateString('ru-RU'));
- }catch(e){}
+ loadCats();
  renderAll();
+ var d=new Date();
+ var dd=('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear();
+ document.body.setAttribute('data-print-date',dd);
 })();
 </script>
 </body>
